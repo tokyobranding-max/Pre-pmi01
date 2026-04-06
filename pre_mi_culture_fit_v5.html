@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  background: #efefed;
+  color: #111;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.app { max-width: 860px; margin: 0 auto; padding: 44px 28px 80px; }
+
+/* ── HEADER ── */
+.header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; }
+.header-title { font-size: clamp(28px,4.5vw,44px); font-weight: 300; letter-spacing: -0.025em; line-height: 1.1; color: #111; }
+.section-badge { display: inline-block; background: #b2f57a; color: #111; font-size: 11px; font-weight: 700; padding: 5px 14px; border-radius: 20px; letter-spacing: 0.03em; white-space: nowrap; margin-top: 6px; }
+
+/* ── TOOL DESCRIPTION ── */
+.tool-desc {
+  background: #fff;
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 28px;
+  border-left: 4px solid #111;
+}
+.tool-desc-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #888;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.tool-desc-text {
+  font-size: 12.5px;
+  color: #333;
+  line-height: 1.85;
+}
+.tool-desc-text strong { color: #111; font-weight: 700; }
+
+/* ── STEP DOTS ── */
+.step-nav { display: flex; gap: 6px; margin-bottom: 32px; }
+.step-dot { width: 32px; height: 6px; border-radius: 3px; background: #ccc; transition: background 0.3s; }
+.step-dot.active { background: #111; }
+.step-dot.done { background: #b2f57a; }
+
+/* ── SECTIONS ── */
+.section { display: none; animation: fadeIn 0.35s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+.section-label { font-size: 11px; font-weight: 700; color: #555; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 5px; }
+.section-heading { font-size: 21px; font-weight: 600; color: #111; margin-bottom: 6px; }
+.section-sub { font-size: 13px; color: #444; line-height: 1.75; margin-bottom: 32px; }
+
+/* ── AXIS CARD ── */
+.axis-grid { display: flex; flex-direction: column; gap: 18px; margin-bottom: 32px; }
+.axis-card { background: #fff; border-radius: 20px; padding: 24px 26px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: box-shadow 0.2s; }
+.axis-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.08); }
+.axis-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.axis-name { font-size: 14px; font-weight: 700; color: #111; }
+.axis-num { font-size: 11px; color: #999; letter-spacing: 0.06em; }
+
+/* ── CUSTOM DRAG SLIDER ── */
+.slider-outer { position: relative; width: 100%; height: 54px; display: flex; align-items: center; cursor: pointer; margin-bottom: 14px; touch-action: none; }
+.slider-track { position: absolute; left: 0; right: 0; height: 46px; border-radius: 23px; overflow: hidden; pointer-events: none; }
+.slider-track-fill { position: absolute; inset: 0; border-radius: 23px; }
+.slider-thumb { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 54px; height: 58px; border-radius: 29px; background: rgba(255,255,255,0.92); border: 2.5px solid rgba(255,255,255,1); box-shadow: 0 4px 18px rgba(0,0,0,0.25); display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; transition: transform 0.08s ease, box-shadow 0.1s; z-index: 3; }
+.slider-thumb.dragging { transform: translate(-50%,-50%) scale(1.12); box-shadow: 0 8px 28px rgba(0,0,0,0.3); }
+.thumb-val { font-size: 20px; font-weight: 700; color: #111; line-height: 1; }
+.thumb-sub { font-size: 7.5px; color: #888; margin-top: 1px; letter-spacing: 0.04em; }
+.slider-hit { position: absolute; inset: 0; cursor: grab; z-index: 4; border-radius: 23px; }
+.slider-hit:active { cursor: grabbing; }
+.pole-row { display: flex; justify-content: space-between; align-items: center; }
+.pole-label { font-size: 11px; font-weight: 500; color: #444; display: flex; align-items: center; gap: 5px; }
+.pole-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── BUTTON ── */
+.btn-row { display: flex; gap: 12px; margin-top: 4px; }
+
+.btn {
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 17px 32px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.12s, box-shadow 0.18s;
+  letter-spacing: 0.01em;
+}
+
+.btn-primary {
+  background: #111111;
+  color: #ffffff;
+  flex: 1;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+}
+.btn-primary:hover {
+  background: #000000;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+}
+.btn-primary:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+
+.btn-outline {
+  background: #fff;
+  border: 2px solid #ccc;
+  color: #333;
+  border-radius: 12px;
+}
+.btn-outline:hover { border-color: #888; color: #111; }
+
+/* ── RESULT ── */
+.result-score-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.result-score-num { font-size: clamp(68px,12vw,96px); font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
+.result-score-pct { font-size: 28px; font-weight: 300; color: #666; }
+.result-score-sub { font-size: 13px; color: #444; font-weight: 500; margin-bottom: 28px; }
+
+.temp-section { margin-bottom: 32px; }
+.temp-title { font-size: 10px; font-weight: 700; color: #444; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 12px; }
+.temp-mega-bar { height: 58px; border-radius: 29px; position: relative; overflow: visible; background: linear-gradient(to right,#ff6b6b,#ff9f43,#ffd93d,#a8f07a,#4ecdc4,#45b7d1); }
+.temp-marker { position: absolute; top: -14px; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); pointer-events: none; transition: left 0.6s ease; }
+.temp-marker-who { font-size: 9px; font-weight: 700; color: #333; letter-spacing: 0.05em; margin-bottom: 3px; }
+.temp-marker-line { width: 2.5px; height: 84px; background: rgba(0,0,0,0.35); border-radius: 2px; }
+.temp-labels { display: flex; justify-content: space-between; margin-top: 10px; font-size: 10.5px; color: #444; font-weight: 600; }
+
+.verdict-card { border-radius: 20px; padding: 26px 28px; margin-bottom: 18px; }
+.verdict-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; margin-bottom: 8px; }
+.verdict-action { font-size: 24px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 10px; }
+.verdict-msg { font-size: 13px; line-height: 1.85; opacity: 0.78; }
+
+.kpi-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 24px; }
+@media(max-width:520px){ .kpi-row { grid-template-columns:1fr; } }
+.kpi-card { background: #fff; border-radius: 14px; padding: 18px 20px; }
+.kpi-lbl { font-size: 9.5px; font-weight: 700; color: #555; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 7px; }
+.kpi-val { font-size: 24px; font-weight: 300; color: #111; letter-spacing: -0.02em; }
+.kpi-sub { font-size: 9.5px; color: #555; margin-top: 4px; font-weight: 500; }
+
+.axis-result-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 24px; }
+@media(max-width:520px){ .axis-result-grid { grid-template-columns:1fr; } }
+.arc { background: #fff; border-radius: 14px; padding: 16px 16px 12px; }
+.arc-label { font-size: 10px; font-weight: 700; color: #333; letter-spacing: 0.04em; margin-bottom: 12px; }
+.arc-who-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.arc-who { font-size: 9px; font-weight: 700; color: #666; }
+.arc-who-val { font-size: 11px; font-weight: 700; color: #222; }
+.arc-track { height: 14px; border-radius: 7px; background: #f0f0ee; overflow: hidden; margin-bottom: 8px; }
+.arc-fill { height: 100%; border-radius: 7px; transition: width 0.7s ease; }
+.arc-delta-row { display: flex; justify-content: center; align-items: baseline; gap: 4px; margin-top: 8px; }
+.arc-delta-num { font-size: 24px; font-weight: 300; letter-spacing: -0.02em; }
+.arc-delta-lbl { font-size: 9px; font-weight: 700; color: #888; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-title" id="main-title">Pre-MI<br>カルチャーフィット診断</div>
+    <div class="section-badge" id="step-badge">Step 1 / 3</div>
+  </div>
+
+  <!-- TOOL DESCRIPTION -->
+  <div class="tool-desc">
+    <div class="tool-desc-label">About This Tool</div>
+    <div class="tool-desc-text">
+      本格的な資産査定（DD）に入る前に、自社と相手企業の<strong>「組織カルチャー」の相性を可視化</strong>し、<strong>適切な投資形態（買収か提携か）を判定</strong>するツールです。<br>
+      5つの文化軸について双方のスコアを入力するだけで、カルチャーフィット度・利益期待値・統合リスクを数値で算出します。<strong>意思決定を感情ではなく、投資言語で行うための簡易診断ツール</strong>です。
+    </div>
+  </div>
+
+  <!-- STEP DOTS -->
+  <div class="step-nav">
+    <div class="step-dot active" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="section active" id="sec-1">
+    <div class="section-label">Your Culture</div>
+    <div class="section-heading">自社のカルチャーを設定</div>
+    <div class="section-sub">バーをドラッグして自社の現在地を設定してください。<br>動かすたびに色が変わり、温度感が視覚的に体験できます。</div>
+    <div class="axis-grid" id="sliders-a"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goStep(2)">次へ → 相手企業を入力</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="section" id="sec-2">
+    <div class="section-label">Target Culture</div>
+    <div class="section-heading">相手企業のカルチャーを入力</div>
+    <div class="section-sub">ヒアリングや公開情報をもとに推測入力してください。<br>不確かな場合はニュートラル（3）のままで構いません。</div>
+    <div class="axis-grid" id="sliders-b"></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(1)">← 戻る</button>
+      <button class="btn btn-primary" onclick="diagnose()">診断を実行する →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="section" id="sec-3">
+    <div class="section-label">Diagnosis Result</div>
+    <div class="result-score-row">
+      <div class="result-score-num" id="r-score">--</div>
+      <div class="result-score-pct">%</div>
+    </div>
+    <div class="result-score-sub">カルチャーフィット スコア</div>
+    <div class="temp-section">
+      <div class="temp-title">Culture Temperature — 組織の温度差</div>
+      <div class="temp-mega-bar">
+        <div class="temp-marker" id="ma"><div class="temp-marker-who">自社</div><div class="temp-marker-line"></div></div>
+        <div class="temp-marker" id="mb"><div class="temp-marker-who">相手</div><div class="temp-marker-line"></div></div>
+      </div>
+      <div class="temp-labels"><span>← 挑戦的・スピード型</span><span>保守的・安定型 →</span></div>
+    </div>
+    <div class="verdict-card" id="verdict-card">
+      <div class="verdict-eyebrow">Recommended Action</div>
+      <div class="verdict-action" id="r-action">—</div>
+      <div class="verdict-msg" id="r-msg">—</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-lbl">Profit Multiplier</div><div class="kpi-val" id="r-mult">—</div><div class="kpi-sub">利益期待値</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">Turnover Risk</div><div class="kpi-val" id="r-turn">—</div><div class="kpi-sub">離職コスト予測</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">PMI Timeline</div><div class="kpi-val" id="r-pmi">—</div><div class="kpi-sub">統合遅延予測</div></div>
+    </div>
+    <div class="temp-title">Axis Breakdown — 軸別の温度差</div>
+    <div class="axis-result-grid" id="axis-breakdown"></div>
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn btn-outline" onclick="resetAll()">← 最初からやり直す</button>
+      <button class="btn btn-primary" onclick="goStep(1)">もう一度診断する</button>
+    </div>
+    <div style="margin-top:20px;background:#fff;border-radius:16px;padding:22px 26px;">
+      <div style="font-size:9.5px;font-weight:700;color:#444;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;">Next Step</div>
+      <div style="font-size:13px;color:#333;line-height:1.8;">詳細レポート・PMI計画の策定は<br><strong style="color:#111;font-weight:700;">パーソナルベンチャーキャピタル合同会社</strong>にご相談ください。</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const AXES = [
+  { label:'意思決定スピード',     left:'トップダウン・即断', right:'合議制・慎重',    stops:['#ff6b6b','#ff9f43','#ffd93d','#a8f07a','#4ecdc4'] },
+  { label:'評価・インセンティブ', left:'成果主義（数字）',   right:'プロセス・年功序列', stops:['#f093fb','#f5576c','#fda085','#f6d365','#a8edea'] },
+  { label:'コミュニケーション',   left:'オープン・フラット', right:'フォーマル・階層',  stops:['#43e97b','#38f9d7','#56ccf2','#2f80ed','#764ba2'] },
+  { label:'変化への耐性',         left:'破壊的・挑戦的',    right:'保守・安定重視',   stops:['#ee0979','#ff6a00','#f7971e','#ffd200','#a8ff78'] },
+  { label:'働き方の自由度',       left:'フルリモート・裁量', right:'固定時間・出社管理', stops:['#a8ff78','#78ffd6','#2193b0','#6dd5ed','#a0c4ff'] },
+];
+
+let valsA=[3,3,3,3,3], valsB=[3,3,3,3,3];
+
+function hexToRgb(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
+function lerpColor(a,b,t){
+  const ra=hexToRgb(a),rb=hexToRgb(b);
+  return `rgb(${Math.round(ra[0]+(rb[0]-ra[0])*t)},${Math.round(ra[1]+(rb[1]-ra[1])*t)},${Math.round(ra[2]+(rb[2]-ra[2])*t)})`;
+}
+function getColor(stops,val){ const t=(val-1)/4,idx=Math.min(Math.floor(t*4),3),f=t*4-idx; return lerpColor(stops[idx],stops[idx+1],f); }
+function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+
+function buildCard(i,val,prefix){
+  const ax=AXES[i];
+  const card=document.createElement('div');
+  card.className='axis-card';
+  card.innerHTML=`
+    <div class="axis-top"><div class="axis-name">${ax.label}</div><div class="axis-num">${String(i+1).padStart(2,'0')}</div></div>
+    <div class="slider-outer" id="${prefix}-outer-${i}">
+      <div class="slider-track"><div class="slider-track-fill" style="background:linear-gradient(to right,${ax.stops.join(',')})"></div></div>
+      <div class="slider-thumb" id="${prefix}-thumb-${i}">
+        <div class="thumb-val" id="${prefix}-tv-${i}">${val}</div>
+        <div class="thumb-sub">/ 5</div>
+      </div>
+      <div class="slider-hit" id="${prefix}-hit-${i}"></div>
+    </div>
+    <div class="pole-row">
+      <div class="pole-label"><div class="pole-dot" style="background:${ax.stops[0]}"></div>${ax.left}</div>
+      <div class="pole-label">${ax.right}<div class="pole-dot" style="background:${ax.stops[4]};margin-left:5px"></div></div>
+    </div>`;
+  return card;
+}
+
+function setThumb(prefix,i,val){
+  const pct=((val-1)/4*100);
+  const thumb=document.getElementById(`${prefix}-thumb-${i}`);
+  const tv=document.getElementById(`${prefix}-tv-${i}`);
+  if(!thumb) return;
+  thumb.style.left=clamp(pct,4,96)+'%';
+  tv.textContent=val;
+  thumb.style.borderColor=getColor(AXES[i].stops,val);
+}
+
+function attachDrag(prefix,i,vals){
+  const hit=document.getElementById(`${prefix}-hit-${i}`);
+  const outer=document.getElementById(`${prefix}-outer-${i}`);
+  const thumb=document.getElementById(`${prefix}-thumb-${i}`);
+  if(!hit) return;
+  function getPct(cx){ const r=outer.getBoundingClientRect(); return clamp((cx-r.left)/r.width*100,0,100); }
+  function update(pct){ const v=clamp(Math.round(1+pct/100*4),1,5); vals[i]=v; setThumb(prefix,i,v); }
+  hit.addEventListener('mousedown',e=>{ e.preventDefault(); thumb.classList.add('dragging'); update(getPct(e.clientX));
+    const mm=e2=>{ e2.preventDefault(); update(getPct(e2.clientX)); };
+    const mu=()=>{ thumb.classList.remove('dragging'); document.removeEventListener('mousemove',mm); document.removeEventListener('mouseup',mu); };
+    document.addEventListener('mousemove',mm); document.addEventListener('mouseup',mu); });
+  hit.addEventListener('touchstart',e=>{ e.preventDefault(); thumb.classList.add('dragging'); update(getPct(e.touches[0].clientX)); },{passive:false});
+  hit.addEventListener('touchmove',e=>{ e.preventDefault(); update(getPct(e.touches[0].clientX)); },{passive:false});
+  hit.addEventListener('touchend',()=>thumb.classList.remove('dragging'));
+}
+
+function buildSliders(containerId,vals,prefix){
+  const el=document.getElementById(containerId); el.innerHTML='';
+  AXES.forEach((_,i)=>{ const card=buildCard(i,vals[i],prefix); el.appendChild(card); requestAnimationFrame(()=>{ setThumb(prefix,i,vals[i]); attachDrag(prefix,i,vals); }); });
+}
+
+function goStep(n){
+  [1,2,3].forEach(s=>{ document.getElementById(`sec-${s}`).classList.toggle('active',s===n); const d=document.getElementById(`dot-${s}`); d.className='step-dot'+(s===n?' active':s<n?' done':''); });
+  document.getElementById('step-badge').textContent=`Step ${n} / 3`;
+  if(n===1) buildSliders('sliders-a',valsA,'a');
+  if(n===2) buildSliders('sliders-b',valsB,'b');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetAll(){ valsA=[3,3,3,3,3]; valsB=[3,3,3,3,3]; goStep(1); }
+
+function diagnose(){
+  const diffs=AXES.map((_,i)=>Math.abs(valsA[i]-valsB[i]));
+  const fit=Math.round((1-diffs.reduce((a,b)=>a+b,0)/(AXES.length*4))*100);
+  const avgA=valsA.reduce((a,b)=>a+b,0)/valsA.length;
+  const avgB=valsB.reduce((a,b)=>a+b,0)/valsB.length;
+  document.getElementById('r-score').textContent=fit;
+  let bg,col,action,msg,mult,turn,pmi;
+  if(fit>=85){bg='linear-gradient(135deg,#a8ff78,#78ffd6)';col='#0a3020';action='フル買収（M&A）を推奨';msg='最高の相性です。Day 1からシナジーが最大化します。統合コストは最小化され、早期PMI完了が見込まれます。';mult='4.2×';turn='5〜8%';pmi='6〜9ヶ月';}
+  else if(fit>=60){bg='linear-gradient(135deg,#ffd93d,#a8f07a)';col='#1a1400';action='資本業務提携を推奨';msg='相性は良好ですが文化的調整が必要です。段階的な出資（初回30%以下）から始めることを推奨します。';mult='2.0×';turn='12〜18%';pmi='12〜18ヶ月';}
+  else if(fit>=40){bg='linear-gradient(135deg,#ff9f43,#ffd93d)';col='#1a0e00';action='業務提携のみ';msg='「混ぜるな危険」。資本は入れず外注・業務提携に留めてください。無理な統合は既存事業を毀損します。';mult='1.15×';turn='22〜35%';pmi='24〜36ヶ月';}
+  else{bg='linear-gradient(135deg,#ff6b6b,#ee0979)';col='#fff';action='投資見送りを推奨';msg='文化が水と油です。統合すれば既存事業まで壊れる恐れがあります。接点は情報交換レベルに留めてください。';mult='−';turn='40%以上';pmi='36ヶ月以上';}
+  const vc=document.getElementById('verdict-card');
+  vc.style.background=bg; vc.style.color=col;
+  document.getElementById('r-action').textContent=action;
+  document.getElementById('r-msg').textContent=msg;
+  document.getElementById('r-mult').textContent=mult;
+  document.getElementById('r-turn').textContent=turn;
+  document.getElementById('r-pmi').textContent=pmi;
+  document.getElementById('ma').style.left=clamp(((avgA-1)/4*100),5,93)+'%';
+  document.getElementById('mb').style.left=clamp(((avgB-1)/4*100),5,93)+'%';
+  const bd=document.getElementById('axis-breakdown'); bd.innerHTML='';
+  AXES.forEach((ax,i)=>{ const d=diffs[i],dc=d>=3?'#ee0979':d>=2?'#ff9f43':'#43c97b';
+    const pA=((valsA[i]-1)/4*100).toFixed(0),pB=((valsB[i]-1)/4*100).toFixed(0);
+    bd.innerHTML+=`<div class="arc"><div class="arc-label">${ax.label}</div>
+      <div class="arc-who-row"><span class="arc-who">自社</span><span class="arc-who-val">${valsA[i]}</span></div>
+      <div class="arc-track"><div class="arc-fill" style="width:${pA}%;background:${getColor(ax.stops,valsA[i])}"></div></div>
+      <div class="arc-who-row"><span class="arc-who">相手先</span><span class="arc-who-val">${valsB[i]}</span></div>
+      <div class="arc-track"><div class="arc-fill" style="width:${pB}%;background:${getColor(ax.stops,valsB[i])}"></div></div>
+      <div class="arc-delta-row"><span class="arc-delta-num" style="color:${dc}">Δ${d}</span><span class="arc-delta-lbl">乖離</span></div></div>`; });
+  goStep(3);
+}
+
+buildSliders('sliders-a',valsA,'a');
+</script>
+</body>
+</html>
